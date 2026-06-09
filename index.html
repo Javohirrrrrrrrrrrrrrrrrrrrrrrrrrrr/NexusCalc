@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusCalc - Futuristic Mathematics Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <svg class="logo-icon" viewBox="0 0 100 100" width="80" height="80">
+                    <defs>
+                        <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00f5ff"/>
+                            <stop offset="50%" style="stop-color:#8b5cf6"/>
+                            <stop offset="100%" style="stop-color:#ff00ff"/>
+                        </linearGradient>
+                    </defs>
+                    <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" fill="none" stroke="url(#logoGradient)" stroke-width="2"/>
+                    <text x="50" y="58" text-anchor="middle" fill="url(#logoGradient)" font-family="Orbitron" font-size="24" font-weight="bold">N</text>
+                </svg>
+                <h1 class="logo-text">NexusCalc</h1>
+            </div>
+            <div class="loading-bar-container">
+                <div class="loading-bar">
+                    <div class="loading-progress"></div>
+                </div>
+                <span class="loading-percentage">0%</span>
+            </div>
+            <p class="loading-status">Initializing quantum cores...</p>
+        </div>
+        <div class="loading-particles" id="loading-particles"></div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" class="app hidden">
+        <!-- Custom Cursor -->
+        <div class="custom-cursor" id="cursor"></div>
+        <div class="cursor-trail" id="cursor-trail"></div>
+
+        <!-- Particle Background -->
+        <canvas id="particle-canvas" class="particle-canvas"></canvas>
+
+        <!-- Grid Overlay -->
+        <div class="grid-overlay"></div>
+
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-brand">
+                    <svg class="nav-logo" viewBox="0 0 40 40" width="40" height="40">
+                        <defs>
+                            <linearGradient id="navLogoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#00f5ff"/>
+                                <stop offset="100%" style="stop-color:#8b5cf6"/>
+                            </linearGradient>
+                        </defs>
+                        <polygon points="20,2 38,11 38,29 20,38 2,29 2,11" fill="none" stroke="url(#navLogoGradient)" stroke-width="1.5"/>
+                        <text x="20" y="25" text-anchor="middle" fill="url(#navLogoGradient)" font-family="Orbitron" font-size="12" font-weight="bold">N</text>
+                    </svg>
+                    <span class="nav-title">NexusCalc</span>
+                </div>
+                <div class="nav-tabs">
+                    <button class="nav-tab active" data-tab="calculator">
+                        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="4" y="2" width="16" height="20" rx="2"/>
+                            <line x1="8" y1="6" x2="16" y2="6"/>
+                            <line x1="8" y1="10" x2="10" y2="10"/>
+                            <line x1="14" y1="10" x2="16" y2="10"/>
+                            <line x1="8" y1="14" x2="10" y2="14"/>
+                            <line x1="14" y1="14" x2="16" y2="14"/>
+                            <line x1="8" y1="18" x2="16" y2="18"/>
+                        </svg>
+                        <span>Calculator</span>
+                    </button>
+                    <button class="nav-tab" data-tab="graph">
+                        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3,17 9,11 13,15 21,7"/>
+                            <polyline points="14,7 21,7 21,14"/>
+                        </svg>
+                        <span>Graph</span>
+                    </button>
+                    <button class="nav-tab" data-tab="formulas">
+                        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                            <line x1="8" y1="7" x2="16" y2="7"/>
+                            <line x1="8" y1="11" x2="14" y2="11"/>
+                            <line x1="8" y1="15" x2="12" y2="15"/>
+                        </svg>
+                        <span>Formulas</span>
+                    </button>
+                    <button class="nav-tab" data-tab="history">
+                        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        <span>History</span>
+                    </button>
+                </div>
+                <div class="nav-actions">
+                    <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Open menu">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                    <button class="theme-toggle" id="theme-toggle" title="Toggle Theme">
+                        <svg class="theme-icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"/>
+                            <line x1="12" y1="1" x2="12" y2="3"/>
+                            <line x1="12" y1="21" x2="12" y2="23"/>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                            <line x1="1" y1="12" x2="3" y2="12"/>
+                            <line x1="21" y1="12" x2="23" y2="12"/>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                        </svg>
+                        <svg class="theme-icon moon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="mobile-nav hidden" id="mobile-nav">
+                <button class="nav-tab active" data-tab="calculator">Calculator</button>
+                <button class="nav-tab" data-tab="graph">Graph</button>
+                <button class="nav-tab" data-tab="formulas">Formulas</button>
+                <button class="nav-tab" data-tab="history">History</button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Calculator Panel -->
+            <section id="calculator-panel" class="panel active">
+                <div class="calculator-container">
+                    <div class="calc-display glass-panel">
+                        <div class="calc-expression" id="calc-expression"></div>
+                        <div class="calc-result">
+                            <span class="calc-cursor" id="calc-cursor"></span>
+                            <span class="calc-value" id="calc-value">0</span>
+                        </div>
+                        <div class="calc-mode-indicator">
+                            <span class="mode-badge" id="deg-rad-badge">DEG</span>
+                            <span class="mode-badge hidden" id="memory-badge">M</span>
+                        </div>
+                    </div>
+                    <div class="calc-keyboard">
+                        <!-- Memory Row -->
+                        <div class="key-row">
+                            <button class="calc-key memory-key" data-action="mc">MC</button>
+                            <button class="calc-key memory-key" data-action="mr">MR</button>
+                            <button class="calc-key memory-key" data-action="m+">M+</button>
+                            <button class="calc-key memory-key" data-action="m-">M-</button>
+                            <button class="calc-key memory-key" data-action="ms">MS</button>
+                        </div>
+                        <!-- Scientific Row 1 -->
+                        <div class="key-row">
+                            <button class="calc-key func-key" data-action="deg-rad">DEG</button>
+                            <button class="calc-key func-key" data-action="sin">sin</button>
+                            <button class="calc-key func-key" data-action="cos">cos</button>
+                            <button class="calc-key func-key" data-action="tan">tan</button>
+                            <button class="calc-key func-key" data-action="log">log</button>
+                        </div>
+                        <!-- Scientific Row 2 -->
+                        <div class="key-row">
+                            <button class="calc-key func-key" data-action="ln">ln</button>
+                            <button class="calc-key func-key" data-action="sqrt">√</button>
+                            <button class="calc-key func-key" data-action="pow2">x²</button>
+                            <button class="calc-key func-key" data-action="pow">xʸ</button>
+                            <button class="calc-key func-key" data-action="factorial">n!</button>
+                        </div>
+                        <!-- Scientific Row 3 -->
+                        <div class="key-row">
+                            <button class="calc-key func-key" data-value="π">π</button>
+                            <button class="calc-key func-key" data-value="e">e</button>
+                            <button class="calc-key func-key" data-action="inv">1/x</button>
+                            <button class="calc-key func-key" data-action="abs">|x|</button>
+                            <button class="calc-key func-key" data-action="percent">%</button>
+                        </div>
+                        <!-- Main Keypad -->
+                        <div class="key-row">
+                            <button class="calc-key clear-key" data-action="clear">AC</button>
+                            <button class="calc-key clear-key" data-action="backspace">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                                    <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+                                    <line x1="18" y1="9" x2="12" y2="15"/>
+                                    <line x1="12" y1="9" x2="18" y2="15"/>
+                                </svg>
+                            </button>
+                            <button class="calc-key operator-key" data-value="(">(</button>
+                            <button class="calc-key operator-key" data-value=")">)</button>
+                            <button class="calc-key operator-key" data-value="/">÷</button>
+                        </div>
+                        <div class="key-row">
+                            <button class="calc-key number-key" data-value="7">7</button>
+                            <button class="calc-key number-key" data-value="8">8</button>
+                            <button class="calc-key number-key" data-value="9">9</button>
+                            <button class="calc-key operator-key" data-value="*">×</button>
+                            <button class="calc-key operator-key" data-action="factorial">!</button>
+                        </div>
+                        <div class="key-row">
+                            <button class="calc-key number-key" data-value="4">4</button>
+                            <button class="calc-key number-key" data-value="5">5</button>
+                            <button class="calc-key number-key" data-value="6">6</button>
+                            <button class="calc-key operator-key" data-value="-">−</button>
+                            <button class="calc-key operator-key" data-value="^">^</button>
+                        </div>
+                        <div class="key-row">
+                            <button class="calc-key number-key" data-value="1">1</button>
+                            <button class="calc-key number-key" data-value="2">2</button>
+                            <button class="calc-key number-key" data-value="3">3</button>
+                            <button class="calc-key operator-key" data-value="+">+</button>
+                            <button class="calc-key equals-key" data-action="calculate">=</button>
+                        </div>
+                        <div class="key-row">
+                            <button class="calc-key number-key zero-key" data-value="0">0</button>
+                            <button class="calc-key number-key" data-value=".">.</button>
+                            <button class="calc-key operator-key" data-value="%">%</button>
+                            <button class="calc-key operator-key" data-value="√">√</button>
+                        </div>
+                    </div>
+                    <!-- AI Suggestions -->
+                    <div class="ai-suggestions glass-panel" id="ai-suggestions">
+                        <span class="suggestion-label">Suggestions:</span>
+                        <div class="suggestion-chips" id="suggestion-chips"></div>
+                    </div>
+                </div>
+                <!-- Step-by-step Panel -->
+                <div class="step-panel glass-panel hidden" id="step-panel">
+                    <h3 class="step-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="16" x2="12" y2="12"/>
+                            <line x1="12" y1="8" x2="12.01" y2="8"/>
+                        </svg>
+                        Solution Steps
+                    </h3>
+                    <div class="step-content" id="step-content"></div>
+                </div>
+            </section>
+
+            <!-- Graph Panel -->
+            <section id="graph-panel" class="panel">
+                <div class="graph-container">
+                    <div class="graph-controls glass-panel">
+                        <div class="control-group">
+                            <label>Equation</label>
+                            <input type="text" id="graph-equation" class="graph-input" placeholder="e.g., sin(x), x^2, cos(x)" value="sin(x)">
+                        </div>
+                        <div class="control-group">
+                            <label>Color</label>
+                            <div class="color-picker">
+                                <button class="color-btn active" data-color="#00f5ff" style="background: #00f5ff;"></button>
+                                <button class="color-btn" data-color="#ff00ff" style="background: #ff00ff;"></button>
+                                <button class="color-btn" data-color="#00ff88" style="background: #00ff88;"></button>
+                                <button class="color-btn" data-color="#ff3366" style="background: #ff3366;"></button>
+                                <button class="color-btn" data-color="#8b5cf6" style="background: #8b5cf6;"></button>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label>Zoom</label>
+                            <div class="zoom-controls">
+                                <button class="zoom-btn" id="zoom-in">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                        <circle cx="11" cy="11" r="8"/>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                        <line x1="11" y1="8" x2="11" y2="14"/>
+                                        <line x1="8" y1="11" x2="14" y2="11"/>
+                                    </svg>
+                                </button>
+                                <button class="zoom-btn" id="zoom-out">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                        <circle cx="11" cy="11" r="8"/>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                        <line x1="8" y1="11" x2="14" y2="11"/>
+                                    </svg>
+                                </button>
+                                <button class="zoom-btn" id="zoom-reset">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                        <path d="M3 3v5h5"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <button class="action-btn" id="add-graph">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                    <line x1="12" y1="5" x2="12" y2="19"/>
+                                    <line x1="5" y1="12" x2="19" y2="12"/>
+                                </svg>
+                                Add Graph
+                            </button>
+                            <button class="action-btn" id="clear-graphs">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                    <polyline points="3 6 5 6 21 6"/>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                    <div class="graph-wrapper glass-panel">
+                        <canvas id="graph-canvas"></canvas>
+                        <div class="graph-tooltip" id="graph-tooltip"></div>
+                    </div>
+                    <div class="graph-presets glass-panel">
+                        <span class="preset-label">Quick Equations:</span>
+                        <div class="preset-buttons">
+                            <button class="preset-btn" data-eq="Math.sin(x)">sin(x)</button>
+                            <button class="preset-btn" data-eq="Math.cos(x)">cos(x)</button>
+                            <button class="preset-btn" data-eq="Math.tan(x)">tan(x)</button>
+                            <button class="preset-btn" data-eq="x*x">x²</button>
+                            <button class="preset-btn" data-eq="x*x*x">x³</button>
+                            <button class="preset-btn" data-eq="Math.abs(x)">|x|</button>
+                            <button class="preset-btn" data-eq="Math.sqrt(Math.abs(x))">√|x|</button>
+                            <button class="preset-btn" data-eq="1/x">1/x</button>
+                        </div>
+                    </div>
+                    <div class="active-graphs glass-panel" id="active-graphs">
+                        <span class="graphs-label">Active Graphs:</span>
+                        <div class="graphs-list" id="graphs-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Formula Library Panel -->
+            <section id="formulas-panel" class="panel">
+                <div class="formulas-container">
+                    <div class="formula-search glass-panel">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input type="text" id="formula-search" class="search-input" placeholder="Search formulas...">
+                        <button class="search-clear hidden" id="search-clear">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                <line x1="18" y1="6" x2="6" y2="18"/>
+                                <line x1="6" y1="6" x2="18" y2="18"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="formula-categories">
+                        <button class="category-btn active" data-category="all">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                <rect x="3" y="3" width="7" height="7"/>
+                                <rect x="14" y="3" width="7" height="7"/>
+                                <rect x="14" y="14" width="7" height="7"/>
+                                <rect x="3" y="14" width="7" height="7"/>
+                            </svg>
+                            All
+                        </button>
+                        <button class="category-btn" data-category="algebra">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                <path d="M4 4h6v6H4z"/>
+                                <path d="M14 4h6v6h-6z"/>
+                                <path d="M4 14h6v6H4z"/>
+                                <path d="M17 14v6m-3-3h6"/>
+                            </svg>
+                            Algebra
+                        </button>
+                        <button class="category-btn" data-category="geometry">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5"/>
+                            </svg>
+                            Geometry
+                        </button>
+                        <button class="category-btn" data-category="trigonometry">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                <path d="M10 20 L4 20 L4 14 Q4 4 20 4"/>
+                            </svg>
+                            Trigonometry
+                        </button>
+                        <button class="category-btn" data-category="calculus">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                <path d="M4 19 Q8 4 12 12 Q16 20 20 4"/>
+                            </svg>
+                            Calculus
+                        </button>
+                        <button class="category-btn" data-category="statistics">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                <line x1="18" y1="20" x2="18" y2="10"/>
+                                <line x1="12" y1="20" x2="12" y2="4"/>
+                                <line x1="6" y1="20" x2="6" y2="14"/>
+                            </svg>
+                            Statistics
+                        </button>
+                        <button class="category-btn" data-category="physics">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>
+                                <path d="M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/>
+                            </svg>
+                            Physics
+                        </button>
+                    </div>
+                    <div class="formula-grid" id="formula-grid"></div>
+                </div>
+            </section>
+
+            <!-- History Panel -->
+            <section id="history-panel" class="panel">
+                <div class="history-container">
+                    <div class="history-header glass-panel">
+                        <h2>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            Calculation History
+                        </h2>
+                        <div class="history-actions">
+                            <button class="history-btn" id="export-history">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="7 10 12 15 17 10"/>
+                                    <line x1="12" y1="15" x2="12" y2="3"/>
+                                </svg>
+                                Export
+                            </button>
+                            <button class="history-btn" id="clear-history">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                    <polyline points="3 6 5 6 21 6"/>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                                Clear All
+                            </button>
+                        </div>
+                    </div>
+                    <div class="history-list" id="history-list">
+                        <div class="history-empty glass-panel">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="64" height="64">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                            </svg>
+                            <p>No calculations yet</p>
+                            <span>Your calculation history will appear here</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Toast Container -->
+        <div class="toast-container" id="toast-container"></div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <span class="shortcuts-hint">Press <kbd>?</kbd> for keyboard shortcuts</span>
+                <span class="version">v1.0.0</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
